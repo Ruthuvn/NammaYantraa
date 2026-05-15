@@ -1,4 +1,4 @@
-package com.nayak.nammayantara.ui.viewmodel
+package com.ruthu.nammayantara.ui.viewmodel
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +16,7 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import com.ruthu.nammayantara.BuildConfig
 
 data class ChatMessage(
     val text: String,
@@ -24,7 +25,9 @@ data class ChatMessage(
 
 class ChatViewModel : ViewModel() {
 
-    private val apiKey = "AIzaSyB0ksc6KCSuGTaqNjjTpTX85mVWmigTOkw"
+    // ✅ SECRETS REMOVED: API Key is now accessed via BuildConfig.
+    // Ensure you add GEMINI_API_KEY=your_key_here to your local.properties file.
+    private val apiKey = BuildConfig.GEMINI_API_KEY
 
     // ✅ FIXED: using gemini-2.0-flash with v1beta
     private val apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$apiKey"
@@ -50,7 +53,7 @@ class ChatViewModel : ViewModel() {
     init {
         messages.add(
             ChatMessage(
-                text = "🌾 Namaskara! I'm your farming assistant. Ask me anything about renting tractors, harvesters or sprayers near you!",
+                text = "Namaskara! I'm your farming assistant. Ask me anything about renting tractors, harvesters or sprayers near you!",
                 isUser = false
             )
         )
@@ -58,6 +61,10 @@ class ChatViewModel : ViewModel() {
 
     fun sendMessage(userMessage: String) {
         if (userMessage.isBlank()) return
+        if (apiKey.isEmpty() || apiKey == "YOUR_API_KEY") {
+            messages.add(ChatMessage(text = "Error: API Key not configured. Please add GEMINI_API_KEY to local.properties", isUser = false))
+            return
+        }
 
         messages.add(ChatMessage(text = userMessage, isUser = true))
         isLoading = true
